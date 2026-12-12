@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Environment and secret files
+.env
+.env.local
+
+# Operating system files
+.DS_Store
+Thumbs.db
