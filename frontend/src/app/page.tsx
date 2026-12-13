@@ -72,6 +72,8 @@ export default function Home() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [stats, setStats] = useState({ scanned: 0, blocked: 0, value: 0, latency: 0 });
+  const [briefs, setBriefs] = useState<Record<string, string>>({});
+  const [explaining, setExplaining] = useState(false);
 
   const add = useCallback((items: Txn[]) => {
     const blocked = items.filter((t) => t.decision === "BLOCK");
@@ -121,12 +123,48 @@ export default function Home() {
     setBusy("");
   };
 
+  const explainSelected = async () => {
+    if (!selected) return;
+    const tx = selected;
+    setExplaining(true);
+    try {
+      const response = await fetch(`${API}/explain`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: tx.amount,
+          decision: tx.decision,
+          risk_score: Number(tx.risk_score.toFixed(3)),
+          reasons: tx.top_factors.map(
+            (f) => `${NAMES[f.feature] ?? f.feature} (${f.direction}, impact ${Math.abs(f.impact).toFixed(2)})`
+          ),
+          attack_type: tx.attack_type,
+          distance_from_home_km: tx.distance_from_home_km,
+          txns_last_hour: tx.txns_last_hour,
+          is_foreign: tx.is_foreign,
+          new_device: tx.new_device,
+        }),
+      });
+      if (!response.ok) throw new Error("Explain request failed");
+      const data = await response.json();
+      setBriefs((prev) => ({ ...prev, [tx.transaction_id]: data.ai_summary }));
+    } catch {
+      setBriefs((prev) => ({
+        ...prev,
+        [tx.transaction_id]: "Could not reach Gemini right now. Please try again in a moment.",
+      }));
+    }
+    setExplaining(false);
+  };
+
   const cards = [
     { label: "Scanned", value: stats.scanned.toLocaleString() },
     { label: "Blocked", value: stats.blocked.toLocaleString() },
     { label: "Value blocked", value: Math.round(stats.value).toLocaleString() },
     { label: "Avg model time", value: stats.scanned ? `${(stats.latency / stats.scanned).toFixed(0)} ms` : "-" },
   ];
+
+  const currentBrief = selected ? briefs[selected.transaction_id] : "";
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8">
@@ -213,6 +251,23 @@ export default function Home() {
                 <div className="grid grid-cols-2 gap-2 text-slate-300">
                   <div>XGBoost: {percent(selected.xgboost_score)}</div>
                   <div>Isolation Forest: {percent(selected.isolation_score)}</div>
+                </div>
+                <div className="rounded-lg border border-sky-500/30 bg-sky-950/30 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-sky-300">
+                      Gemini AI Analyst Brief
+                    </span>
+                    <button
+                      onClick={explainSelected}
+                      disabled={explaining}
+                      className="rounded-md bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+                    >
+                      {explaining ? "Analyzing..." : currentBrief ? "Regenerate" : "Explain with Gemini"}
+                    </button>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-200">
+                    {currentBrief || "Click \"Explain with Gemini\" for a plain-English risk summary and recommended next step."}
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <div className="text-slate-400">Top factors (red raises risk, green lowers it)</div>

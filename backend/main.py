@@ -72,3 +72,20 @@ def metrics():
         raise HTTPException(status_code=404, detail="metrics.json not found")
     with open(METRICS_PATH, encoding="utf-8") as file:
         return json.load(file)
+
+
+from pydantic import BaseModel, ConfigDict
+from gemini_explainer import generate_fraud_brief
+
+
+class ExplainRequest(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    amount: float = 1250.0
+    decision: str = "BLOCKED"
+    risk_score: float = 0.94
+    reasons: list[str] = ["Impossible travel velocity", "Unusual cash-out amount"]
+
+
+@app.post("/explain")
+def explain_transaction(req: ExplainRequest):
+    return {"ai_summary": generate_fraud_brief(req.model_dump())}
