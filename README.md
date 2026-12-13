@@ -111,3 +111,10 @@ To retrain the models, run these inside `backend`:
 python ml/generate_data.py
 python ml/train.py
 ```
+
+## Gemini AI Analyst Brief
+
+SentinelPay integrates the **Google Gemini API** (`google-genai` SDK) through a FastAPI `POST /explain` endpoint to turn ML risk scores (XGBoost + Isolation Forest) and SHAP top factors into plain-English fraud analyst briefs on demand.
+
+- **On-demand explanations:** Click **Explain with Gemini** inside the **Why this decision?** panel on any transaction to generate a concise risk summary and recommended next action.
+- **Secure configuration:** Set `GEMINI_API_KEY` as a private backend environment variable (never exposed in the frontend or committed to Git).
