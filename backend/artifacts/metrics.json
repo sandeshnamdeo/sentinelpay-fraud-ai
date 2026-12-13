@@ -1,0 +1,57 @@
+{
+  "dataset_rows": 50000,
+  "fraud_rows": 1000,
+  "test_rows": 10000,
+  "threshold": 0.5,
+  "weights": {
+    "xgboost": 0.7,
+    "isolation_forest": 0.3
+  },
+  "iso_min": 0.38544539452082216,
+  "iso_max": 0.6561788516604878,
+  "xgboost": {
+    "pr_auc": 0.8694,
+    "roc_auc": 0.9728,
+    "f1": 0.8456,
+    "confusion_matrix": [
+      [
+        9772,
+        28
+      ],
+      [
+        33,
+        167
+      ]
+    ]
+  },
+  "isolation_forest": {
+    "pr_auc": 0.415,
+    "roc_auc": 0.8951,
+    "f1": 0.1931,
+    "confusion_matrix": [
+      [
+        8503,
+        1297
+      ],
+      [
+        40,
+        160
+      ]
+    ]
+  },
+  "hybrid": {
+    "pr_auc": 0.8607,
+    "roc_auc": 0.9379,
+    "f1": 0.8528,
+    "confusion_matrix": [
+      [
+        9774,
+        26
+      ],
+      [
+        32,
+        168
+      ]
+    ]
+  }
+}
